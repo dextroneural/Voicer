@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>VoicerX</title>
+  <style>
+    body {
+      background: #000;                 /* Fondo negro estilo Matrix */
+      color: #0f0;                      /* Texto verde brillante */
+      font-family: monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 0.2em;
+      color: #0f0;
+      font-size: xxx-large;	
+    }
+
+    #textoEditable, #textoContainer {
+      width: 90vw;
+      max-width: 600px;
+      font-size: 1.1em;
+      background: #024;              /* Verde muy oscuro fondo */
+      color: #0f0;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      line-height: 1.4em;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 2px solid #0f0;       /* Borde verde */
+      text-align: center;
+    }
+
+    #textoEditable {
+      display: block;
+      resize: vertical;
+      outline: none;
+      min-height: 50px;
+      background: inherit;
+      color: inherit;
+      font-family: inherit;
+      font-size: large;
+      line-height: inherit;
+      user-select: text;
+    }
+
+    #textoContainer {
+      display: none;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 1.2em;
+      line-height: 1.4em;
+      user-select: text;
+      max-height: 200px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    #textoContainer span {
+      cursor: pointer;
+      padding: 2px 3px;
+      border-radius: 3px;
+      user-select: text;
+      opacity: 0.5;
+      animation: fadeIn 0.5s forwards;
+    }
+    #textoContainer span.active { animation: pulse 1s infinite; }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+    @keyframes pulse {
+      0%,100% { background-color: #0f0; color: #000; }
+      50% { background-color: #080; color: #0f0; }
+    }
+
+    label {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      max-width: 600px;
+      width: 90vw;
+      font-size: 1em;
+    }
+
+    input[type=range], select {
+      width: 60%;
+      background: #020;
+      color: #0f0;
+      border: 2px solid #0f0;
+      border-radius: 4px;
+      accent-color: #0f0;
+    }
+
+    .botones {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 600px;
+      width: 90vw;
+    }
+
+    .control-btn {
+      background: #020;
+      border: 2px solid #0f0;
+      border-radius: 8px;
+      color: #0f0;
+      padding: 0.7em 1.4em;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+      user-select: none;
+    }
+    .control-btn:hover { background: #0f0; color: #020; }
+
+    .chrome-hide { display: none; }
+
+    #contadorPalabras, #duracionEstimad {
+      color: #0f0;
+      font-family: monospace;
+      width: 90vw;
+      max-width: 600px;
+      margin-bottom: 10px;
+      user-select: none;
+    }
+
+    #darkPhraseSection {
+      margin-top: 30px;
+      background: #030;
+      border: 2px solid #0f0;
+      border-radius: 8px;
+      padding: 15px;
+      max-width: 600px;
+      width: 90vw;
+      font-size: 1.1em;
+      user-select: text;
+      text-align: center;
+      font-style: italic;
+      min-height: 80px;
+      color: #0f0;
+      position: relative;
+    }
+
+    #newPhraseBtn, #usePhraseBtn {
+      margin-top: 10px;
+      background: #020;
+      border: 2px solid #0f0;
+      border-radius: 8px;
+      color: #0f0;
+      padding: 0.5em 1.2em;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+      user-select: none;
+      display: inline-block;
+    }
+    #newPhraseBtn:hover, #usePhraseBtn:hover { background: #0f0; color: #020; }
+
+    #presetSelect, #alignSelect {
+      margin-top: 10px;
+      max-width: 600px;
+      width: 90vw;
+      font-size: 1.0em;
+      background: #020;
+      color: #0f0;
+      border: 2px solid #0f0;
+      border-radius: 6px;
+      padding: 6px 10px;
+      user-select: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h1>- VOICER X -</h1>
+ 
+<textarea id="textoEditable" spellcheck="false">Hola Dextro, habla el ente cósmico del abismo...</textarea>
+<div id="textoContainer"></div>
+
+<button id="toggleModeBtn" class="control-btn">Modo lectura</button>
+
+<label for="presetSelect">Seleccionar preset:</label>
+<select id="presetSelect">
+  <option value="none" selected>— Ninguno —</option>
+  <option value="preset1">Preset 1 - Voz Grave y Lenta</option>
+  <option value="preset2">Preset 2 - Voz Normal</option>
+  <option value="preset3">Preset 3 - Voz Aguda y Rápida</option>
+  <option value="preset4">Preset 4 - Voz Distorsionada</option>
+</select>
+
+<label for="alignSelect">Alineación del texto:</label>
+<select id="alignSelect">
+  <option value="center" selected>Centrado</option>
+  <option value="justify">Justificado</option>
+</select>
+
+<label for="voiceSelect">Selecciona voz:
+  <select id="voiceSelect">
+    <option value="default" selected>Predeterminada (voz original)</option>
+  </select>
+</label>
+
+<label for="pitch">Pitch (tono):
+  <input type="range" id="pitch" min="0.1" max="2" step="0.05" value="0.9">
+</label>
+
+<label for="rate">Velocidad:
+  <input type="range" id="rate" min="0.1" max="3" step="0.05" value="1">
+</label>
+
+<div id="contadorPalabras">Palabras: 0</div>
+<div id="duracionEstimad">Duración estimada: 0 seg</div>
+
+<div class="botones">
+  <button id="playBtn" class="control-btn">Hablar</button>
+  <button id="pauseBtn" class="control-btn pausable">Pausar</button>
+  <button id="resumeBtn" class="control-btn pausable">Continuar</button>
+  <button id="stopBtn" class="control-btn">Detener</button>
+</div>
+
+<section id="darkPhraseSection" aria-label="Generador de frases oscuras">
+  <div id="fraseOscura">Pulsa el botón para recibir una frase depravada y oscura.</div>
+  <button id="newPhraseBtn">Nueva frase</button>
+  <button id="usePhraseBtn">Usar esta frase</button>
+</section>
+
+<script>
+  const synth = window.speechSynthesis;
+  const textoEditable = document.getElementById('textoEditable');
+  const textoContainer = document.getElementById('textoContainer');
+  const toggleModeBtn = document.getElementById('toggleModeBtn');
+  const presetSelect = document.getElementById('presetSelect');
+  const voiceSelect = document.getElementById('voiceSelect');
+  const pitchEl = document.getElementById('pitch');
+  const rateEl = document.getElementById('rate');
+  const contadorPalabras = document.getElementById('contadorPalabras');
+  const duracionEstimad = document.getElementById('duracionEstimad');
+  const alignSelect = document.getElementById('alignSelect');
+
+  const [playBtn, pauseBtn, resumeBtn, stopBtn] = ['playBtn', 'pauseBtn', 'resumeBtn', 'stopBtn'].map(id => document.getElementById(id));
+
+  let voices = [], palabras = [], indexActual = 0, leyendo = false, modoEscritura = true;
+  const fraseOscuraEl = document.getElementById('fraseOscura');
+  const newPhraseBtn = document.getElementById('newPhraseBtn');
+  const usePhraseBtn = document.getElementById('usePhraseBtn');
+
+  const frasesOscuras = [
+    "Desde el rincón más podrido del universo, where planets die...",
+    "Las campanas del juicio suenan en frecuencias..."
+  ];
+
+  const esChrome = /Chrome/.test(navigator.userAgent);
+  if (esChrome) document.querySelectorAll('.pausable').forEach(btn => btn.style.display = 'none');
+
+  function aplicarAlineacion() {
+    textoEditable.style.textAlign = alignSelect.value;
+    textoContainer.style.textAlign = alignSelect.value;
+  }
+  toggleModeBtn.onclick = () => {
+    modoEscritura = !modoEscritura;
+    textoEditable.style.display = modoEscritura ? 'block' : 'none';
+    textoContainer.style.display = modoEscritura ? 'none' : 'block';
+    toggleModeBtn.textContent = modoEscritura ? 'Modo Lectura' : 'Modo Escritura';
+    if (!modoEscritura) mostrarTextoDividido(textoEditable.value);
+  };
+
+  speechSynthesis.onvoiceschanged = populateVoiceList; populateVoiceList();
+  function populateVoiceList() {
+    voices = synth.getVoices();
+    voiceSelect.innerHTML = '<option value="default">Predeterminada</option>';
+    voices.forEach((v,i)=>{
+      const o = document.createElement('option'); o.value = i;
+      o.textContent = `${v.name} (${v.lang})`;
+      voiceSelect.appendChild(o);
+    });
+  }
+
+  presetSelect.onchange = () => aplicarPreset(presetSelect.value);
+  alignSelect.onchange = aplicarAlineacion;
+
+  function aplicarPreset(key) {
+    const map={preset1:{pitch:0.6,rate:0.9},preset2:{pitch:1,rate:1},preset3:{pitch:1.5,rate:2},preset4:{pitch:1.2,rate:1.1}};
+    const p = map[key]; if(p){pitchEl.value=p.pitch;rateEl.value=p.rate; actualizarDuracion(textoEditable.value);}  }
+
+  function mostrarTextoDividido(txt){ textoContainer.innerHTML=''; palabras=[];
+    txt.split('\n').forEach((ln,li)=>{ const divL= document.createElement('div'); ln.trim().split(/\s+/).forEach((w,wi)=>{ const sp=document.createElement('span'); sp.textContent=w; sp.dataset.index=palabras.length; sp.onclick=()=>{ if(leyendo)detenerLectura(); iniciarLecturaDesde(+sp.dataset.index); }; palabras.push(w); divL.appendChild(sp); if(wi<ln.trim().split(/\s+/).length-1) divL.appendChild(document.createTextNode(' ')); }); textoContainer.appendChild(divL); if(li<txt.split('\n').length-1) textoContainer.appendChild(document.createElement('br')); }); aplicarAlineacion(); actualizarContador(txt); actualizarDuracion(txt);}  
+
+  function iniciarLecturaDesde(i){ if(synth.speaking) synth.cancel(); leyendo=true; indexActual=i; leerFragmento(); scrollTeleprompter(); }
+  function leerFragmento(){ if(indexActual>=palabras.length){detenerLectura();return;} document.querySelectorAll('#textoContainer span').forEach(sp=>sp.classList.toggle('active',+sp.dataset.index===indexActual)); const utt=new SpeechSynthesisUtterance(palabras.slice(indexActual).join(' ')); if(voiceSelect.value!=='default'){ utt.voice=voices[voiceSelect.value]; utt.lang=voices[voiceSelect.value].lang;} else utt.lang='es-ES'; utt.pitch=+pitchEl.value; utt.rate=+rateEl.value; utt.onend=()=>leyendo&&detenerLectura(); synth.speak(utt); }
+  function scrollTeleprompter(){ const sp=document.querySelector('#textoContainer span[data-index="'+indexActual+'"]'); if(sp) sp.scrollIntoView({behavior:'smooth',block:'center'}); }
+  function detenerLectura(){ leyendo=false; synth.cancel(); }
+
+  function actualizarContador(t){ contadorPalabras.textContent='Palabras: '+(t.trim()?t.trim().split(/\s+/).length:0);}  
+  function actualizarDuracion(t){ const c=t.trim()?t.trim().split(/\s+/).length:0; const wpm=180*+rateEl.value; const m=Math.floor(c/wpm), s=Math.round(((c/wpm)-m)*60); duracionEstimad.textContent='Duración estimada: '+(m>0?m+' min ':'')+s+' seg'; }
+
+  newPhraseBtn.onclick=()=>{ fraseOscuraEl.textContent=frasesOscuras[Math.floor(Math.random()*frasesOscuras.length)]; };
+  usePhraseBtn.onclick=()=>{ const f=fraseOscuraEl.textContent; textoEditable.value=f; localStorage.setItem('textoGuardado',f); mostrarTextoDividido(f); actualizarDuracion(f); if(!modoEscritura) toggleModeBtn.click(); };
+
+  playBtn.onclick=()=>{ if(leyendo) detenerLectura(); iniciarLecturaDesde(0); };
+  pauseBtn.onclick=()=>{ if(synth.speaking&&!synth.paused) synth.pause(); };
+  resumeBtn.onclick=()=>{ if(synth.paused) synth.resume(); };
+  stopBtn.onclick=detenerLectura;
+
+  textoEditable.oninput=()=>{ localStorage.setItem('textoGuardado',textoEditable.value); mostrarTextoDividido(textoEditable.value); actualizarDuracion(textoEditable.value); aplicarAlineacion(); };
+  rateEl.oninput=()=>actualizarDuracion(textoEditable.value);
+  pitchEl.oninput=()=>actualizarDuracion(textoEditable.value);
+  if(localStorage.getItem('textoGuardado')) textoEditable.value=localStorage.getItem('textoGuardado');
+
+  aplicarAlineacion(); mostrarTextoDividido(textoEditable.value); actualizarDuracion(textoEditable.value); nuevaFraseOscura();
+</script>
+
+</body>
+</html>
